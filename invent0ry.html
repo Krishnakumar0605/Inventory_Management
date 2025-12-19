@@ -1,0 +1,369 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Segoe UI, sans-serif
+        }
+
+        body {
+            margin: 0;
+            background: #2a0f26;
+            color: #e5e7eb;
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #020617;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #1e293b;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .sidebar button:hover {
+            background: #2563eb;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header input {
+            padding: 10px;
+            width: 250px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #1e293b;
+        }
+
+        tr {
+            background: #020617;
+            border-bottom: 1px solid #1e293b;
+            animation: fade .3s;
+        }
+
+        tr:hover {
+            background: #1e40af;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        img {
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .add,
+        .edit {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .add-box {
+            background: #B0B1E5;
+            padding: 20px;
+            width: 320px;
+            border-radius: 12px;
+        }
+
+        .add-box input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .add-box button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .total {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        body {
+            background: #d6e0ff;
+            color: #000000;
+        }
+
+        .sidebar {
+            background: #948fd394;
+        }
+
+        .sidebar button {
+            background: #312e81;
+        }
+
+        .sidebar button:hover {
+            background: #6366f1;
+        }
+
+        tr {
+            background: #312e81b2;
+            border-radius: 15px;
+        }
+
+        th {
+            background: #3c3a5f;
+            color: white;
+        }
+
+        tr:hover {
+            background: #3b37af;
+        }
+
+        .add-box button {
+            background: #6366f1;
+        }
+
+        .x {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar" style="padding-top: 15%;">
+        <button onclick="Add()">Add Product</button>
+        <button onclick="calculateTotal()">Total</button>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1>Inventory Management</h1>
+            <input placeholder="Search ..." oninput="search(this)">
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="total" id="total"></div>
+    </div>
+
+    <div class="add" id="add">
+        <div class="add-box">
+            <div style="display: flex;color: red;flex-direction: row-reverse;">
+                <p class="x">X</p>
+            </div>
+            <h3>Add</h3>
+            <input id="pid" placeholder="ID" type="number">
+            <input id="pname" placeholder="Name">
+            <input id="qty" placeholder="Quantity" type="number">
+            <input id="price" placeholder="Price" type="number">
+            <button onclick="save()">Save</button>
+        </div>
+    </div>
+
+    <div class="edit" id="edit">
+        <div class="add-box">
+            <h3>Edit</h3>
+            <input id="ename" placeholder="Name">
+            <input id="eqty" placeholder="Quantity" type="number">
+            <input id="eprice" placeholder="Price" type="number">
+            <button onclick="update()">Edit</button>
+        </div>
+    </div>
+
+    <script>
+        let inventory = [];
+        let editingId = null;
+
+        const adding = document.getElementById("add");
+        const editing = document.getElementById("edit");
+        const tableBody = document.getElementById("tableBody");
+        const totalDiv = document.getElementById("total");
+        const pid = document.getElementById("pid");
+        const pname = document.getElementById("pname");
+        const qty = document.getElementById("qty");
+        const price = document.getElementById("price");
+        const eid = document.getElementById("eid");
+        const ename = document.getElementById("ename");
+        const eqty = document.getElementById("eqty");
+        const eprice = document.getElementById("eprice");
+
+        function Add() {
+            clearAddInputs();
+            adding.style.display = "flex";
+        }
+
+        function save() {
+            if (!pid.value || !pname.value || !qty.value || !price.value) {
+                alert("Fill all fields");
+                return;
+            }
+            let flag = true
+
+            inventory.forEach(x => {
+                if (x.id == pid.value) {
+                    alert(" This id is already exists ")
+                    adding.style.display = "none";
+                    flag = false
+                    return;
+                }
+
+            })
+
+            inventory.push({
+                id: pid.value,
+                name: pname.value,
+                qty: Number(qty.value),
+                price: Number(price.value)
+            });
+
+            adding.style.display = "none";
+            clearAddInputs();
+            if (flag) {
+                display();
+            }
+        }
+
+
+        function display(data = inventory) {
+            tableBody.innerHTML = "";
+            data.forEach(item => {
+                tableBody.innerHTML += `
+                <tr>
+                    <td>${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.qty}</td>
+                    <td>₹${item.price}</td>
+                    <td>
+                        <img src="edit.svg" onclick="openEdit('${item.id}')">
+                        <img src="trash-2.svg" onclick="removeItem('${item.id}')">
+                    </td>
+                </tr>
+            `;
+            });
+        }
+
+        function openEdit(id) {
+            const item = inventory.find(p => p.id === id);
+
+            ename.style.placeHolder = "Enter the name";
+            eqty.style.placeHolder = "Enter the Quantity";
+            eprice.style.placeHolder = "Enter the Price";
+
+            editingId = id;
+            editing.style.display = "flex";
+        }
+
+        function update() {
+            const item = inventory.find(p => p.id === editingId);
+            item.name = ename.value;
+            item.qty = Number(eqty.value);
+            item.price = Number(eprice.value);
+            editing.style.display = "none";
+            display();
+        }
+
+        function removeItem(id) {
+            inventory = inventory.filter(p => p.id !== id);
+            display();
+            totalDiv.innerText = "";
+        }
+
+        function search(input) {
+            const value = input.value.toLowerCase();
+            const filtered = inventory.filter(p =>
+                p.name.toLowerCase().includes(value) || p.id.includes(value)
+            );
+            display(filtered);
+        }
+
+        function calculateTotal() {
+            const total = inventory.reduce((sum, p) => sum + p.qty * p.price, 0);
+            totalDiv.innerText = "Total Inventory Value: ₹" + total;
+        }
+
+        function clearAddInputs() {
+            pid.value = pname.value = qty.value = price.value = "";
+        }
+
+        document.querySelector(".x").onclick = () => adding.style.display = "none";
+        adding.onclick = e => e.target === adding && (adding.style.display = "none");
+        editing.onclick = e => e.target === editing && (editing.style.display = "none");
+    </script>
+
+
+</body>
+
+</html>
